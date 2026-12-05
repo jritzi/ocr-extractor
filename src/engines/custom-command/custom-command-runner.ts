@@ -2,7 +2,7 @@ import { Platform } from "obsidian";
 import { AttachmentFailedError } from "../ocr-engine";
 import { debugLog } from "../../utils/logging";
 
-const COMMAND_TIMEOUT = 120_000; // 2 minutes
+const COMMAND_TIMEOUT = 300_000; // 5 minutes
 const SHELL_PATH_TIMEOUT = 3_000; // 3 seconds
 
 // Cache login shell PATH until plugin is reloaded
