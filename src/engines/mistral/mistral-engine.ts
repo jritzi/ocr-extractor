@@ -19,7 +19,7 @@ import { toDataUrl } from "../../utils/encoding";
 import { getSecret } from "../../utils/secret";
 import { t } from "../../i18n";
 
-const REQUEST_TIMEOUT = 60_000; // 1 minute
+const REQUEST_TIMEOUT = 300_000; // 5 minutes
 
 const BACKOFF = {
   initialInterval: 500,
