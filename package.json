@@ -31,7 +31,7 @@
     "pdfjs-dist": "6.3.289",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
