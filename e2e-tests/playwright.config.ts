@@ -18,7 +18,8 @@ export default defineConfig<ObsidianFixtures>({
 
   /* Each test uses a unique --user-data-dir, so workers run fully independently */
   fullyParallel: true,
-  workers: process.env.CI ? availableParallelism() : 5,
+  /* Each worker runs its own Electron app, so one per core overloads CI */
+  workers: process.env.CI ? Math.ceil(availableParallelism() / 2) : 5,
 
   /* Tests run in parallel can take longer than 5s */
   expect: { timeout: 10_000 },
