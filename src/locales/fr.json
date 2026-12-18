@@ -183,6 +183,7 @@
   },
   "errors": {
     "unauthorized": "Action non autorisée, vérifiez votre clé API.",
+    "paymentRequired": "Paiement requis. Vérifiez la facturation ou les crédits de votre compte.",
     "rateLimited": "Limite de fréquence atteinte",
     "serverError": "Le moteur OCR a retourné une erreur (HTTP {{status}}). Réessayez plus tard.",
     "extractionFailed": "Échec de l'extraction du texte. Vérifiez la console développeur pour plus de détails.",
