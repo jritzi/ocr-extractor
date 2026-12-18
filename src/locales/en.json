@@ -183,6 +183,7 @@
   },
   "errors": {
     "unauthorized": "Unauthorized. Check your API key.",
+    "paymentRequired": "Payment required. Check your account's billing or credits.",
     "rateLimited": "Rate limit exceeded",
     "serverError": "The OCR engine returned an error (HTTP {{status}}). Try again later.",
     "extractionFailed": "Failed to extract text. Check the developer console for details.",

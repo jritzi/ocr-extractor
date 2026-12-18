@@ -104,6 +104,20 @@ test("unauthorized error on 401", async ({ page }) => {
   await expectNoCallout(page);
 });
 
+test("payment required error on 402", async ({ page }) => {
+  await mockHttp(page, "POST", MISTRAL_URL, 402, {});
+
+  await seedNote(page, "Note", { content: "![[attachments/sample.pdf]]" });
+  await openNote(page, "Note");
+  await extractActiveNote(page);
+
+  await expectNotice(
+    page,
+    "Payment required. Check your account's billing or credits.",
+  );
+  await expectNoCallout(page);
+});
+
 test.describe(() => {
   test.use({ settings: { ocrEngine: "mistral", mistralSecret: null } });
 

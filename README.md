@@ -50,7 +50,7 @@ Depending on your needs, you can choose which OCR engine to use. Select the **OC
 First, you need to create a Mistral AI account. Follow their [Quickstart guide](https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key):
 
 1. Create an account
-2. Add payment information
+2. Set up billing
 3. Recommended: Set a monthly spending limit, to avoid any unexpected charges
 4. Create an API key
 

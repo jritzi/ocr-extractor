@@ -106,7 +106,7 @@ jobs:
         run: xvfb-run --auto-servernum pnpm test:e2e
 
       - name: Upload E2E test results
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-${{ github.job }}
@@ -152,7 +152,7 @@ jobs:
         run: xvfb-run --auto-servernum pnpm test:e2e:all
 
       - name: Upload E2E test results
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-${{ github.job }}
@@ -193,7 +193,7 @@ jobs:
         run: pnpm test:e2e
 
       - name: Upload E2E test results
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-${{ github.job }}
@@ -234,7 +234,7 @@ jobs:
         run: pnpm test:e2e
 
       - name: Upload E2E test results
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: e2e-test-results-${{ github.job }}

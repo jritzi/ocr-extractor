@@ -2,7 +2,7 @@ import { expect, MOCK_OCR_COMMANDS, MOCK_OCR_OUTPUT, test } from "../fixtures";
 import {
   copyFile,
   createNote,
-  getActiveNoteContent,
+  getNoteContentOnDisk,
   openNote,
   renameLinkedFile,
   seedNote,
@@ -51,16 +51,17 @@ test.describe("attachment renames", () => {
     });
     await seedNote(page, "New embed note");
     await openNote(page, "Renamed attachment note");
+    await openNote(page, "New embed note");
 
     await renameLinkedFile(page, "attachments/old.pdf", "attachments/new.pdf");
 
-    await openNote(page, "New embed note");
     await typeAtEndOfNote(page, "![[attachments/sample.pdf]]");
     await expectCallout(page, MOCK_OCR_OUTPUT);
 
     // The renamed attachment note would have extracted by now
-    await openNote(page, "Renamed attachment note");
-    expect(await getActiveNoteContent(page)).toBe("![[new.pdf]]");
+    expect(await getNoteContentOnDisk(page, "Renamed attachment note.md")).toBe(
+      "![[new.pdf]]",
+    );
   });
 });
 
