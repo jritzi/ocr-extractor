@@ -21,7 +21,7 @@ Install from [Obsidian Community](https://community.obsidian.md/plugins/ocr-extr
 
 ## Usage
 
-Click on the [ribbon](https://obsidian.md/help/ribbon) icon (or use the [command palette](https://obsidian.md/help/plugins/command-palette)) and select one of the options:
+Open the [command palette](https://obsidian.md/help/plugins/command-palette) (or click on the [ribbon](https://obsidian.md/help/ribbon) icon) and select one of the options:
 
 1. Extract text in active note
 2. Extract text in folder
@@ -29,7 +29,9 @@ Click on the [ribbon](https://obsidian.md/help/ribbon) icon (or use the [command
 
 You can also right-click on notes, folders, or a selection of notes to extract only those files. On mobile, text can only be extracted from the active note.
 
-When extracting from multiple notes, you can track progress in the [status bar](https://obsidian.md/help/status-bar) and click it to cancel (or use the **Cancel extraction** command).
+Extraction runs in the background, so you can keep working while it's in progress (it's safe to edit, close, or switch notes). When extracting from multiple notes, you can track progress in the [status bar](https://obsidian.md/help/status-bar) and click it to cancel (or use the **Cancel extraction** command). When extraction finishes, selecting **Show details** (or using the **Show report** command) shows a report of the run and reasons why any attachments were skipped or failed.
+
+Text can also be extracted from attachments linked in a note's [properties](https://obsidian.md/help/properties) (e.g. if you prefer not to embed large PDFs in your notes). Add the names of those properties to **Properties to extract from** in the plugin settings, and the extracted text will be added at the end of the note.
 
 Additional options are available in the plugin settings, including **Auto-extract attachments** (automatically extract text when a new attachment is added to a note) and **Prefer embedded PDF text** (use text already embedded in a PDF instead of extracting with OCR).
 
