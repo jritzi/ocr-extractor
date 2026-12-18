@@ -174,6 +174,7 @@
   },
   "errors": {
     "unauthorized": "未授权，请检查您的 API 密钥。",
+    "paymentRequired": "需要付款。请检查您账户的账单或余额。",
     "rateLimited": "超出速率限制",
     "serverError": "OCR 引擎返回错误（HTTP {{status}}）。请稍后再试。",
     "extractionFailed": "提取文本失败。详情请查看开发者控制台。",
