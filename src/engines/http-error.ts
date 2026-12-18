@@ -8,6 +8,9 @@ export function throwIfFatalHttpStatus(
   if (status === 401 || status === 403) {
     throw new FatalError(t("errors.unauthorized"), { cause });
   }
+  if (status === 402) {
+    throw new FatalError(t("errors.paymentRequired"), { cause });
+  }
   if (status === 429) {
     throw new FatalError(t("errors.rateLimited"), { cause });
   }
