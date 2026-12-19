@@ -54,12 +54,37 @@ function guardResponsePolyfill(code) {
   );
 }
 
+// PDF.js calls Promise.withResolvers without polyfilling it, and iOS only
+// supports it from 17.4
+function polyfillWithResolvers(code) {
+  return `if (!Promise.withResolvers) {
+  Object.defineProperty(Promise, "withResolvers", {
+    configurable: true,
+    writable: true,
+    value: function withResolvers() {
+      let resolve;
+      let reject;
+      const promise = new this((resolvePromise, rejectPromise) => {
+        resolve = resolvePromise;
+        reject = rejectPromise;
+      });
+      return { promise, resolve, reject };
+    },
+  });
+}
+${code}`;
+}
+
+function patchPdfjs(code) {
+  return polyfillWithResolvers(guardResponsePolyfill(code));
+}
+
 const patchPdfjsGlobals = {
   name: "patch-pdfjs-globals",
   setup(build) {
     build.onLoad({ filter: /legacy[\\/]build[\\/]pdf\.mjs$/ }, async (args) => {
       const code = await fs.promises.readFile(args.path, "utf8");
-      return { contents: guardResponsePolyfill(code), loader: "js" };
+      return { contents: patchPdfjs(code), loader: "js" };
     });
   },
 };
@@ -71,7 +96,7 @@ const inlinePdfjsWorker = {
     build.onLoad({ filter: /pdf\.worker\.min\.mjs$/ }, async (args) => {
       const code = await fs.promises.readFile(args.path, "utf8");
       return {
-        contents: `export default ${JSON.stringify(guardResponsePolyfill(code))};`,
+        contents: `export default ${JSON.stringify(patchPdfjs(code))};`,
         loader: "js",
       };
     });
