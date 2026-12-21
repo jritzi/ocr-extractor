@@ -1,7 +1,6 @@
 import { execFileSync } from "child_process";
 import { existsSync, readdirSync, rmSync } from "fs";
 import { join } from "path";
-import esbuild from "esbuild";
 import { downloadLinuxObsidian } from "./setup/linux";
 import { downloadMacObsidian } from "./setup/mac";
 import { downloadWindowsObsidian } from "./setup/windows";
@@ -9,15 +8,13 @@ import {
   CACHE,
   getCachedElectronVersion,
   downloadElectron,
-  E2E,
   getElectronVersionFile,
   ROOT,
 } from "./setup/utils";
 import { versions } from "./versions";
 
-export default async function globalSetup() {
+export default function globalSetup() {
   ensurePluginBuilt();
-  await bundleHttpInterceptor();
 
   for (const { obsidian, electron } of versions) {
     downloadDependencies(obsidian, electron);
@@ -42,15 +39,6 @@ function ensurePluginBuilt() {
       },
     );
   }
-}
-
-async function bundleHttpInterceptor() {
-  await esbuild.build({
-    entryPoints: [join(E2E, "setup", "http-interceptor.ts")],
-    outfile: join(E2E, "setup", "http-interceptor.js"),
-    bundle: true,
-    platform: "browser",
-  });
 }
 
 function downloadDependencies(

@@ -4,6 +4,7 @@ import {
   APIError,
   OpenAI,
 } from "openai";
+import { fetchWithCorsFallback } from "./fetch-with-cors-fallback";
 import { AttachmentFailedError, FatalError } from "../ocr-engine";
 import { throwIfFatalHttpStatus } from "../http-error";
 import { stripCodeFence } from "../../utils/markdown";
@@ -48,6 +49,7 @@ export class OpenAiCompatibleClient {
       baseURL: trimmedBaseUrl,
       apiKey: apiKey || PLACEHOLDER_API_KEY,
       timeout: 120_000, // 2 minutes
+      fetch: fetchWithCorsFallback,
       // Required to run outside Node. Obsidian is a local Electron/mobile app,
       // not a public web app in a browser, so the threat model is different.
       dangerouslyAllowBrowser: true,

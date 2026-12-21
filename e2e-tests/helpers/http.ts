@@ -1,18 +1,22 @@
-import { expect, Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { assert } from "es-toolkit";
+import type { HttpMock, MockRouteOptions } from "../setup/http-mock";
 
-export async function mockHttp(
+const httpMocks = new WeakMap<Page, HttpMock>();
+
+export function attachHttpMock(page: Page, httpMock: HttpMock) {
+  httpMocks.set(page, httpMock);
+}
+
+export function mockHttp(
   page: Page,
   method: string,
   url: string,
   status: number,
   body: unknown,
+  options?: MockRouteOptions,
 ) {
-  await page.evaluate(
-    ({ method, url, status, body }) => {
-      globalThis.__httpMock.register(method, url, status, body);
-    },
-    { method, url, status, body },
-  );
+  httpMockFor(page).register(method, url, status, body, options);
 }
 
 export async function expectHttpRequest(
@@ -22,22 +26,32 @@ export async function expectHttpRequest(
   expected: Record<string, unknown>,
 ) {
   await expect
-    .poll(() =>
-      page.evaluate(
-        ({ method, url }) => globalThis.__httpMock.requests(method, url),
-        { method, url },
-      ),
-    )
+    .poll(() => httpMockFor(page).requests(method, url))
     .toEqual(expect.arrayContaining([expect.objectContaining(expected)]));
 }
 
-export async function expectNoUnexpectedRequests(page: Page) {
-  const unexpected = await page.evaluate(
-    () => globalThis.__httpMock.unexpectedRequests,
-  );
+export async function expectOpenHttpRequests(
+  page: Page,
+  method: string,
+  url: string,
+  count: number,
+) {
+  await expect
+    .poll(() => httpMockFor(page).openRequests(method, url))
+    .toBe(count);
+}
+
+export function expectNoUnexpectedRequests(page: Page) {
+  const { unexpectedRequests } = httpMockFor(page);
 
   expect(
-    unexpected,
-    `Unexpected network requests:\n${unexpected.join("\n")}`,
+    unexpectedRequests,
+    `Unexpected network requests:\n${unexpectedRequests.join("\n")}`,
   ).toHaveLength(0);
+}
+
+function httpMockFor(page: Page) {
+  const httpMock = httpMocks.get(page);
+  assert(httpMock, "Every page is attached to a mock when it is created");
+  return httpMock;
 }

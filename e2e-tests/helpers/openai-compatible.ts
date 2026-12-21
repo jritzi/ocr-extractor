@@ -1,5 +1,5 @@
 export const OPENAI_COMPATIBLE_URL =
-  "http://localhost:11434/v1/chat/completions";
+  "https://openai-compatible.test/v1/chat/completions";
 
 export function openAiCompatibleSuccessResponse(text: string) {
   return {

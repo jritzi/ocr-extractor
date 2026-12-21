@@ -14,7 +14,7 @@ const MOCK_RESPONSE = "Mistral extracted text";
 test.use({ settings: { ocrEngine: "mistral" } });
 
 test("PDF extraction (document_url)", async ({ page }) => {
-  await mockHttp(
+  mockHttp(
     page,
     "POST",
     MISTRAL_URL,
@@ -40,7 +40,7 @@ test("PDF extraction (document_url)", async ({ page }) => {
 });
 
 test("image extraction (image_url)", async ({ page }) => {
-  await mockHttp(
+  mockHttp(
     page,
     "POST",
     MISTRAL_URL,
@@ -67,7 +67,7 @@ test("image extraction (image_url)", async ({ page }) => {
 
 for (const status of [400, 422]) {
   test(`skipped attachment on ${status}`, async ({ page }) => {
-    await mockHttp(page, "POST", MISTRAL_URL, status, {});
+    mockHttp(page, "POST", MISTRAL_URL, status, {});
 
     await seedNote(page, "Note", { content: "![[attachments/sample.pdf]]" });
     await openNote(page, "Note");
@@ -94,7 +94,7 @@ test("skipped attachment on unsupported file type", async ({ page }) => {
 });
 
 test("unauthorized error on 401", async ({ page }) => {
-  await mockHttp(page, "POST", MISTRAL_URL, 401, {});
+  mockHttp(page, "POST", MISTRAL_URL, 401, {});
 
   await seedNote(page, "Note", { content: "![[attachments/sample.pdf]]" });
   await openNote(page, "Note");
@@ -105,7 +105,7 @@ test("unauthorized error on 401", async ({ page }) => {
 });
 
 test("payment required error on 402", async ({ page }) => {
-  await mockHttp(page, "POST", MISTRAL_URL, 402, {});
+  mockHttp(page, "POST", MISTRAL_URL, 402, {});
 
   await seedNote(page, "Note", { content: "![[attachments/sample.pdf]]" });
   await openNote(page, "Note");

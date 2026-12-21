@@ -136,7 +136,7 @@ test.describe("file outside the vault", () => {
 });
 
 test("engine change between calls", async ({ page }) => {
-  await mockHttp(
+  mockHttp(
     page,
     "POST",
     MISTRAL_URL,
