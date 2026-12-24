@@ -97,7 +97,7 @@ export class OpenAiCompatibleSettings extends OcrEngineSettings {
     this.refreshButton?.buttonEl.addClass("ocr-extractor-spinning");
 
     try {
-      const models = await this.fetchModels();
+      const models = await this.fetchModels(notifyOnError);
       const savedModel = this.plugin.settings.openAiCompatibleModel;
 
       this.modelDropdown.selectEl.empty();
@@ -105,9 +105,6 @@ export class OpenAiCompatibleSettings extends OcrEngineSettings {
 
       if (!models) {
         if (savedModel) this.modelDropdown.addOption(savedModel, savedModel);
-        if (notifyOnError) {
-          showNotice(t("notices.modelsLoadFailed"), { variant: "error" });
-        }
       } else {
         if (savedModel && !models.includes(savedModel)) {
           this.modelDropdown.addOption(
@@ -128,12 +125,17 @@ export class OpenAiCompatibleSettings extends OcrEngineSettings {
     }
   }
 
-  private async fetchModels() {
-    if (!this.plugin.settings.openAiCompatibleBaseUrl.trim()) return null;
-
+  private async fetchModels(notifyOnError: boolean) {
     try {
       return await this.createClient().listModels();
-    } catch {
+    } catch (error) {
+      if (notifyOnError) {
+        this.showEngineError(
+          error,
+          "Model list load failed",
+          "modelListLoadFailed",
+        );
+      }
       return null;
     }
   }

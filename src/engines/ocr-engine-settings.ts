@@ -17,25 +17,36 @@ export abstract class OcrEngineSettings {
   constructor(protected readonly plugin: OcrExtractorPlugin) {}
 
   protected showTestError(error: unknown) {
+    this.showEngineError(error, "Test failed", "testFailed");
+  }
+
+  protected showEngineError(
+    error: unknown,
+    label: string,
+    noticeKey: "testFailed" | "modelListLoadFailed",
+  ) {
+    let message: string | undefined;
+
     if (error instanceof FatalError) {
-      logWarning(`Engine test failed: ${error.message}`, error.cause);
-      showNotice(t("notices.testFailed", { message: error.message }), {
-        variant: "error",
-      });
+      logWarning(`${label}: ${error.message}`, error.cause);
+      message = error.message;
     } else if (
       error instanceof AttachmentSkippedError ||
       error instanceof AttachmentFailedError
     ) {
-      // A skip is a failed test too, since the test image has text
-      logWarning(`Engine test failed: ${error.message}`);
-      showNotice(
-        t("notices.testFailed", { message: describeReason(error.reason) }),
-        { variant: "error" },
-      );
+      // A skipped test is a failure too, since the test image has text
+      logWarning(`${label}: ${error.message}`);
+      message = describeReason(error.reason);
     } else {
-      logError("Engine test failed with an unexpected error", error);
-      showNotice(t("notices.testFailedUnexpected"), { variant: "error" });
+      logError(`${label} with an unexpected error`, error);
     }
+
+    showNotice(
+      message
+        ? t(`notices.${noticeKey}`, { message })
+        : t(`notices.${noticeKey}Unexpected`),
+      { variant: "error" },
+    );
   }
 
   abstract getSettingItems(): EngineSettingItem[];

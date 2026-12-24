@@ -59,6 +59,21 @@ test("model dropdown from a server without CORS headers", async ({ page }) => {
   ]);
 });
 
+test("unauthorized error when refreshing the model list", async ({ page }) => {
+  mockHttp(page, "GET", MODELS_URL, 401, {});
+
+  await openPluginSettings(page);
+
+  await settingItem(page, "Model")
+    .getByRole("button", { name: "Refresh model list" })
+    .click();
+
+  await expectNotice(
+    page,
+    "Couldn't load models: Unauthorized. Check your API key.",
+  );
+});
+
 test("test button", async ({ page }) => {
   mockHttp(page, "GET", MODELS_URL, 200, modelsResponse(["model-2"]));
   mockHttp(

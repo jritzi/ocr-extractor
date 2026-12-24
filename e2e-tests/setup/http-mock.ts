@@ -27,10 +27,13 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "*",
 };
 
-// Update URLs checked on launch (mocked with 404s, since tests don't need them)
-const OBSIDIAN_UPDATE_CHECK_URLS = [
+// URLs requested by Obsidian (mocked with 404s, since tests don't need them)
+const IGNORED_URLS = [
+  // Obsidian update checks
   "https://raw.githubusercontent.com/obsidianmd/obsidian-releases/",
   "https://releases.obsidian.md/desktop",
+  // Chromium spellcheck dictionary (Linux)
+  "https://redirector.gvt1.com/edgedl/chrome/dict/",
 ];
 
 /** Local HTTPS server that receives every request made during a test */
@@ -108,7 +111,7 @@ export class HttpMock {
     );
 
     if (!route) {
-      if (OBSIDIAN_UPDATE_CHECK_URLS.some((prefix) => url.startsWith(prefix))) {
+      if (IGNORED_URLS.some((prefix) => url.startsWith(prefix))) {
         response.writeHead(404).end();
         return;
       }
