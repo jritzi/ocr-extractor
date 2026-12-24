@@ -23,7 +23,7 @@
   "dependencies": {
     "@mistralai/mistralai": "^2.6.4",
     "clsx": "^2.1.1",
-    "es-toolkit": "^1.52.0",
+    "es-toolkit": "^1.53.1",
     "file-type": "^22.0.2",
     "i18next": "^26.4.0",
     "motion": "^13.1.1",
