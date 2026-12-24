@@ -11,7 +11,7 @@ import {
   settingItem,
 } from "../../helpers/settings";
 
-const MODELS_URL = "http://localhost:11434/v1/models";
+const MODELS_URL = "https://openai-compatible.test/v1/models";
 
 function modelsResponse(ids: string[]) {
   return { object: "list", data: ids.map((id) => ({ id, object: "model" })) };
@@ -20,13 +20,13 @@ function modelsResponse(ids: string[]) {
 test.use({
   settings: {
     ocrEngine: "openAiCompatible",
-    openAiCompatibleBaseUrl: "http://localhost:11434/v1",
+    openAiCompatibleBaseUrl: "https://openai-compatible.test/v1",
     openAiCompatibleModel: "model-2",
   },
 });
 
 test("model dropdown", async ({ page }) => {
-  await mockHttp(
+  mockHttp(
     page,
     "GET",
     MODELS_URL,
@@ -45,9 +45,38 @@ test("model dropdown", async ({ page }) => {
   await expect(dropdown).toHaveValue("model-2");
 });
 
+test("model dropdown from a server without CORS headers", async ({ page }) => {
+  mockHttp(page, "GET", MODELS_URL, 200, modelsResponse(["model-1"]), {
+    cors: false,
+  });
+
+  await openPluginSettings(page);
+
+  await expect(settingDropdown(page, "Model").locator("option")).toHaveText([
+    "None",
+    "model-2 (not found)",
+    "model-1",
+  ]);
+});
+
+test("unauthorized error when refreshing the model list", async ({ page }) => {
+  mockHttp(page, "GET", MODELS_URL, 401, {});
+
+  await openPluginSettings(page);
+
+  await settingItem(page, "Model")
+    .getByRole("button", { name: "Refresh model list" })
+    .click();
+
+  await expectNotice(
+    page,
+    "Couldn't load models: Unauthorized. Check your API key.",
+  );
+});
+
 test("test button", async ({ page }) => {
-  await mockHttp(page, "GET", MODELS_URL, 200, modelsResponse(["model-2"]));
-  await mockHttp(
+  mockHttp(page, "GET", MODELS_URL, 200, modelsResponse(["model-2"]));
+  mockHttp(
     page,
     "POST",
     OPENAI_COMPATIBLE_URL,

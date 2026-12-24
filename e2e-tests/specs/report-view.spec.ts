@@ -158,7 +158,7 @@ test.describe(() => {
   });
 
   test("run stopped by a fatal error", async ({ page }) => {
-    await mockHttp(page, "POST", MISTRAL_URL, 401, {});
+    mockHttp(page, "POST", MISTRAL_URL, 401, {});
 
     await seedNote(page, "Note 1", { content: "![[attachments/sample.pdf]]" });
     await seedNote(page, "Note 2", { content: "![[attachments/sample.pdf]]" });

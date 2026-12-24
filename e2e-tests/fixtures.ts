@@ -23,13 +23,9 @@ import {
   getElectronExecutable,
   getObsidianCacheDir,
 } from "./setup/utils";
-import {
-  copyTestVault,
-  createUserData,
-  injectHttpInterceptor,
-  setupPlugin,
-} from "./setup/vault";
-import { expectNoUnexpectedRequests } from "./helpers/http";
+import { HttpMock } from "./setup/http-mock";
+import { copyTestVault, createUserData, setupPlugin } from "./setup/vault";
+import { attachHttpMock, expectNoUnexpectedRequests } from "./helpers/http";
 import { closeSettings } from "./helpers/settings";
 import { LATEST_VERSION } from "./versions";
 
@@ -66,6 +62,7 @@ export interface ObsidianFixtures {
   releaseGatedOcr: () => void;
   tmpBase: string;
   externalDir: string;
+  httpMock: HttpMock;
   electronApp: ElectronApplication;
   page: Page;
 }
@@ -108,6 +105,13 @@ export const test = base.extend<ObsidianFixtures>({
     await use(dir);
   },
 
+  httpMock: async ({ tmpBase }, use) => {
+    const httpMock = new HttpMock(tmpBase);
+    await httpMock.start();
+    await use(httpMock);
+    await httpMock.stop();
+  },
+
   electronApp: async (
     {
       obsidianVersion,
@@ -116,6 +120,7 @@ export const test = base.extend<ObsidianFixtures>({
       settings,
       gatedOcrReleaseFile,
       tmpBase,
+      httpMock,
     },
     use,
   ) => {
@@ -142,6 +147,10 @@ export const test = base.extend<ObsidianFixtures>({
           `--user-data-dir=${tmpUserData}`,
           "--no-sandbox",
           "--use-mock-keychain",
+          // Send every hostname to the HTTP mock
+          `--host-resolver-rules=MAP * 127.0.0.1:${httpMock.port}`,
+          "--ignore-certificate-errors",
+          "--no-proxy-server",
         ],
         env: {
           ...process.env,
@@ -191,8 +200,9 @@ export const test = base.extend<ObsidianFixtures>({
     }
   },
 
-  page: async ({ electronApp }, use) => {
+  page: async ({ electronApp, httpMock }, use) => {
     const page = await electronApp.firstWindow();
+    attachHttpMock(page, httpMock);
     let hasConsoleErrors = false;
 
     // Closing with unsaved editor changes triggers a native beforeunload
@@ -200,7 +210,13 @@ export const test = base.extend<ObsidianFixtures>({
     page.on("dialog", (dialog) => void dialog.accept().catch(() => {}));
 
     page.on("console", (message) => {
-      if (message.type() === "error") {
+      // Chromium logs an error for every failed HTTP response and CORS block,
+      // which is intentional in some tests
+      const isNetworkError =
+        /^https?:/.test(message.location().url) ||
+        message.text().startsWith("Access to fetch at ");
+
+      if (message.type() === "error" && !isNetworkError) {
         hasConsoleErrors = true;
         console.error(truncate(message.text()));
       }
@@ -216,14 +232,13 @@ export const test = base.extend<ObsidianFixtures>({
       .click();
     await closeSettings(page);
 
-    await injectHttpInterceptor(page);
     await page.evaluate((secretId) => {
       app.secretStorage.setSecret(secretId, "fake-api-key");
     }, MISTRAL_SECRET_ID);
 
     await use(page);
 
-    await expectNoUnexpectedRequests(page);
+    expectNoUnexpectedRequests(page);
     expect(hasConsoleErrors, "Unexpected console errors (see above)").toBe(
       false,
     );

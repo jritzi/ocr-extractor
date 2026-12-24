@@ -1,11 +1,16 @@
 import { expect, test } from "../../fixtures";
-import { expectHttpRequest, mockHttp } from "../../helpers/http";
+import {
+  expectHttpRequest,
+  expectOpenHttpRequests,
+  mockHttp,
+} from "../../helpers/http";
 import {
   OPENAI_COMPATIBLE_URL,
   openAiCompatibleSuccessResponse,
 } from "../../helpers/openai-compatible";
 import { openNote, seedNote } from "../../helpers/obsidian";
 import {
+  cancelExtraction,
   expectCallout,
   expectNoCallout,
   expectNotice,
@@ -17,14 +22,14 @@ const CUSTOM_PROMPT = "Return plain text only, no markdown.";
 test.use({
   settings: {
     ocrEngine: "openAiCompatible",
-    openAiCompatibleBaseUrl: "http://localhost:11434/v1",
+    openAiCompatibleBaseUrl: "https://openai-compatible.test/v1",
     openAiCompatibleModel: "test-model",
     openAiCompatiblePrompt: CUSTOM_PROMPT,
   },
 });
 
 test("PDF extraction (sent as PNG images)", async ({ page }) => {
-  await mockHttp(
+  mockHttp(
     page,
     "POST",
     OPENAI_COMPATIBLE_URL,
@@ -62,7 +67,7 @@ test("PDF extraction (sent as PNG images)", async ({ page }) => {
 });
 
 test("WebP attachment re-encoded as PNG", async ({ page }) => {
-  await mockHttp(
+  mockHttp(
     page,
     "POST",
     OPENAI_COMPATIBLE_URL,
@@ -92,8 +97,39 @@ test("WebP attachment re-encoded as PNG", async ({ page }) => {
   await expectCallout(page, "Extracted text");
 });
 
+test("extraction from a server without CORS headers", async ({ page }) => {
+  mockHttp(
+    page,
+    "POST",
+    OPENAI_COMPATIBLE_URL,
+    200,
+    openAiCompatibleSuccessResponse("Extracted text"),
+    { cors: false },
+  );
+
+  await seedNote(page, "Note", { content: "![[attachments/sample.png]]" });
+  await openNote(page, "Note");
+  await extractActiveNote(page);
+
+  await expectCallout(page, "Extracted text");
+});
+
+test("connection closed on cancellation", async ({ page }) => {
+  mockHttp(page, "POST", OPENAI_COMPATIBLE_URL, 200, {}, { hold: true });
+
+  await seedNote(page, "Note", { content: "![[attachments/sample.png]]" });
+  await openNote(page, "Note");
+  await extractActiveNote(page);
+  await expectOpenHttpRequests(page, "POST", OPENAI_COMPATIBLE_URL, 1);
+
+  await cancelExtraction(page);
+
+  await expectNotice(page, "Canceled text extraction");
+  await expectOpenHttpRequests(page, "POST", OPENAI_COMPATIBLE_URL, 0);
+});
+
 test("failed attachment on 400", async ({ page }) => {
-  await mockHttp(page, "POST", OPENAI_COMPATIBLE_URL, 400, {});
+  mockHttp(page, "POST", OPENAI_COMPATIBLE_URL, 400, {});
 
   await seedNote(page, "Note", { content: "![[attachments/sample.png]]" });
   await openNote(page, "Note");
@@ -107,7 +143,7 @@ test("failed attachment on 400", async ({ page }) => {
 });
 
 test("unauthorized error on 401", async ({ page }) => {
-  await mockHttp(page, "POST", OPENAI_COMPATIBLE_URL, 401, {});
+  mockHttp(page, "POST", OPENAI_COMPATIBLE_URL, 401, {});
 
   await seedNote(page, "Note", { content: "![[attachments/sample.png]]" });
   await openNote(page, "Note");
@@ -118,7 +154,7 @@ test("unauthorized error on 401", async ({ page }) => {
 });
 
 test("code fence wrapping the whole response", async ({ page }) => {
-  await mockHttp(
+  mockHttp(
     page,
     "POST",
     OPENAI_COMPATIBLE_URL,

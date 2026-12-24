@@ -1,12 +1,5 @@
-import {
-  copyFileSync,
-  cpSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "fs";
+import { copyFileSync, cpSync, mkdirSync, writeFileSync } from "fs";
 import { join } from "path";
-import type { Page } from "@playwright/test";
 import type { StoredSettings } from "../../src/settings";
 import { E2E, ROOT } from "./utils";
 
@@ -38,9 +31,4 @@ export function setupPlugin(tmpVault: string, settings: StoredSettings) {
     join(pluginDir, "data.json"),
     JSON.stringify(settings, null, 2),
   );
-}
-
-export async function injectHttpInterceptor(page: Page) {
-  const code = readFileSync(join(E2E, "setup", "http-interceptor.js"), "utf-8");
-  await page.evaluate(code);
 }

@@ -16,7 +16,7 @@ test.describe("<1.2.0: Add ocrService", () => {
   });
 
   test("extraction after migration to mistral ocrService", async ({ page }) => {
-    await mockHttp(
+    mockHttp(
       page,
       "POST",
       MISTRAL_URL,
@@ -41,7 +41,7 @@ test.describe("<2.0.0: Migrate mistralApiKey to mistralSecret (SecretStorage)", 
   });
 
   test("extraction after migrating to SecretStorage", async ({ page }) => {
-    await mockHttp(
+    mockHttp(
       page,
       "POST",
       MISTRAL_URL,
@@ -64,7 +64,7 @@ test.describe("<2.3.2: Rename ocrService to ocrEngine", () => {
   });
 
   test("extraction using the migrated engine", async ({ page }) => {
-    await mockHttp(
+    mockHttp(
       page,
       "POST",
       MISTRAL_URL,

@@ -4,6 +4,7 @@ import {
   APIError,
   OpenAI,
 } from "openai";
+import { fetchWithCorsFallback } from "./fetch-with-cors-fallback";
 import { AttachmentFailedError, FatalError } from "../ocr-engine";
 import { throwIfFatalHttpStatus } from "../http-error";
 import { stripCodeFence } from "../../utils/markdown";
@@ -48,24 +49,26 @@ export class OpenAiCompatibleClient {
       baseURL: trimmedBaseUrl,
       apiKey: apiKey || PLACEHOLDER_API_KEY,
       timeout: 120_000, // 2 minutes
+      fetch: fetchWithCorsFallback,
       // Required to run outside Node. Obsidian is a local Electron/mobile app,
       // not a public web app in a browser, so the threat model is different.
       dangerouslyAllowBrowser: true,
     });
   }
 
-  /**
-   * Lists the model ids the server advertises or null if it can't be fetched
-   */
   async listModels() {
-    const response = await this.client.models.list({
-      // Fail fast
-      timeout: 10_000,
-      maxRetries: 0,
-    });
-    return response.data
-      .map((model) => model.id)
-      .sort((first, second) => first.localeCompare(second));
+    try {
+      const response = await this.client.models.list({
+        // Fail fast
+        timeout: 10_000,
+        maxRetries: 0,
+      });
+      return response.data
+        .map((model) => model.id)
+        .sort((first, second) => first.localeCompare(second));
+    } catch (error) {
+      throwAsEngineError(error);
+    }
   }
 
   async extractText(dataUrl: string, signal: AbortSignal) {
@@ -107,36 +110,38 @@ export class OpenAiCompatibleClient {
       );
     } catch (error) {
       if (signal.aborted) throw error;
-
-      if (error instanceof APIConnectionTimeoutError) {
-        throw new AttachmentFailedError("requestTimeout");
-      }
-
-      if (error instanceof APIConnectionError) {
-        throw new FatalError(t("errors.openAiCompatibleConnectionFailed"), {
-          cause: error,
-        });
-      }
-
-      if (error instanceof APIError) {
-        const status =
-          typeof error.status === "number" ? error.status : undefined;
-
-        throwIfFatalHttpStatus(status, error);
-
-        if (status === 404) {
-          throw new FatalError(t("errors.openAiCompatibleNotFound"), {
-            cause: error,
-          });
-        }
-
-        throw new AttachmentFailedError(
-          "rejectedByEngine",
-          `HTTP ${status}: ${error.message}`,
-        );
-      }
-
-      throw error;
+      throwAsEngineError(error);
     }
   }
+}
+
+function throwAsEngineError(error: unknown): never {
+  if (error instanceof APIConnectionTimeoutError) {
+    throw new AttachmentFailedError("requestTimeout");
+  }
+
+  if (error instanceof APIConnectionError) {
+    throw new FatalError(t("errors.openAiCompatibleConnectionFailed"), {
+      cause: error,
+    });
+  }
+
+  if (error instanceof APIError) {
+    const status = typeof error.status === "number" ? error.status : undefined;
+
+    throwIfFatalHttpStatus(status, error);
+
+    if (status === 404) {
+      throw new FatalError(t("errors.openAiCompatibleNotFound"), {
+        cause: error,
+      });
+    }
+
+    throw new AttachmentFailedError(
+      "rejectedByEngine",
+      `HTTP ${status}: ${error.message}`,
+    );
+  }
+
+  throw error;
 }
