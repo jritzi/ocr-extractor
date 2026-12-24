@@ -114,8 +114,7 @@ jobs:
           retention-days: 7
 
   e2e-linux-all:
-    # TEMPORARY (OCR-97): remove the pull_request clause before merging
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/')))
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/'))
     needs: checks
     runs-on: ubuntu-latest
     permissions:
@@ -161,8 +160,7 @@ jobs:
           retention-days: 7
 
   e2e-macos:
-    # TEMPORARY (OCR-97): remove the pull_request clause before merging
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/')))
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/'))
     needs: checks
     runs-on: macos-latest
     permissions:
@@ -203,8 +201,7 @@ jobs:
           retention-days: 7
 
   e2e-windows:
-    # TEMPORARY (OCR-97): remove the pull_request clause before merging
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/')))
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/hotfix/'))
     needs: checks
     runs-on: windows-latest
     permissions:
