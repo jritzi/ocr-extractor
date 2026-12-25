@@ -1,5 +1,5 @@
 import { App } from "obsidian";
-import { useState } from "react";
+import { Ref, useState } from "react";
 import { RunReport } from "../../reporting/run-report";
 import { describeEmpty } from "../../reporting/report-text";
 import {
@@ -9,16 +9,18 @@ import {
   StatusFilter,
 } from "../../reporting/status-filter";
 import { t } from "../../i18n";
-import { ReportHeader } from "./header/report-header";
+import { ReportHeader, ReportHeaderHandle } from "./header/report-header";
+import { ReportSummary } from "./header/report-summary";
 import { NoteGroup } from "./tree/note-group";
 import "./report-content.css";
 
 interface ReportContentProps {
   report: RunReport | null;
   app: App;
+  headerRef: Ref<ReportHeaderHandle>;
 }
 
-export function ReportContent({ report, app }: ReportContentProps) {
+export function ReportContent({ report, app, headerRef }: ReportContentProps) {
   const [collapsedPaths, setCollapsedPaths] = useState<ReadonlySet<string>>(
     new Set(),
   );
@@ -50,28 +52,11 @@ export function ReportContent({ report, app }: ReportContentProps) {
     );
   }
 
-  let body;
+  let emptyMessage: string | null = null;
   if (!report) {
-    body = <div className="pane-empty">{t("report.noRun")}</div>;
-  } else if (visibleNotes.length > 0) {
-    body = (
-      <div className="ocr-extractor-report-notes">
-        {visibleNotes.map((note) => (
-          <NoteGroup
-            key={note.path}
-            note={note}
-            collapsed={collapsedPaths.has(note.path)}
-            onToggle={() => toggleCollapsed(note.path)}
-            app={app}
-          />
-        ))}
-      </div>
-    );
-  } else {
-    const emptyMessage = describeEmpty(report.status, { filtering });
-    if (emptyMessage) {
-      body = <div className="pane-empty">{emptyMessage}</div>;
-    }
+    emptyMessage = t("report.noRun");
+  } else if (visibleNotes.length === 0) {
+    emptyMessage = describeEmpty(report.status, { filtering });
   }
 
   return (
@@ -87,8 +72,25 @@ export function ReportContent({ report, app }: ReportContentProps) {
             [status]: !current[status],
           }))
         }
+        headerRef={headerRef}
       />
-      {body}
+      {report && <ReportSummary report={report} />}
+      {emptyMessage ? (
+        <div className="pane-empty">{emptyMessage}</div>
+      ) : (
+        // Obsidian pads the last element on phones, so include even with no notes
+        <div className="ocr-extractor-report-notes">
+          {visibleNotes.map((note) => (
+            <NoteGroup
+              key={note.path}
+              note={note}
+              collapsed={collapsedPaths.has(note.path)}
+              onToggle={() => toggleCollapsed(note.path)}
+              app={app}
+            />
+          ))}
+        </div>
+      )}
     </>
   );
 }

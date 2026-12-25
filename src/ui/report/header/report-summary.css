@@ -1,4 +1,5 @@
 .ocr-extractor-report-summary {
+  flex: none;
   display: flex;
   flex-direction: column;
   gap: var(--size-4-1);

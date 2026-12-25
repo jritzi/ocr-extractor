@@ -9,7 +9,7 @@ interface E2EVersions {
   electron?: string;
 }
 
-export const LATEST_VERSION = { name: "latest", obsidian: "1.15.1" };
+export const LATEST_VERSION = { name: "latest", obsidian: "1.16.2" };
 
 export const versions: E2EVersions[] = [
   LATEST_VERSION,
