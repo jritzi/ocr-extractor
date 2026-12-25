@@ -178,6 +178,10 @@ function addRibbonIcon(plugin: OcrExtractorPlugin) {
     }
 
     const menu = new Menu();
+    if (Platform.isPhone) {
+      // A native menu has no visible ribbon button to anchor to
+      menu.setUseNativeMenu(false);
+    }
     menu.onHide(() => (activeMenu = null));
     activeMenu = menu;
 

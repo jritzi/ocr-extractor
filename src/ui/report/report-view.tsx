@@ -1,10 +1,11 @@
-import { App, ItemView, WorkspaceLeaf } from "obsidian";
-import { StrictMode } from "react";
+import { App, ItemView, Menu, WorkspaceLeaf } from "obsidian";
+import { createRef, StrictMode } from "react";
 import { createRoot, Root } from "react-dom/client";
 import OcrExtractorPlugin from "../../../main";
 import { PLUGIN_ICON } from "../actions";
 import { ReportStore } from "../../reporting/report-store";
 import { t } from "../../i18n";
+import { ReportHeaderHandle } from "./header/report-header";
 import { ReportApp } from "./report-app";
 import "./report-view.css";
 
@@ -13,6 +14,7 @@ export const REPORT_VIEW_TYPE = "ocr-extractor-report";
 export class ReportView extends ItemView {
   override navigation = false;
   private root: Root | null = null;
+  private readonly headerRef = createRef<ReportHeaderHandle>();
 
   constructor(
     leaf: WorkspaceLeaf,
@@ -38,9 +40,20 @@ export class ReportView extends ItemView {
     this.root = createRoot(this.contentEl);
     this.root.render(
       <StrictMode>
-        <ReportApp store={this.store} app={this.app} />
+        <ReportApp
+          store={this.store}
+          app={this.app}
+          headerRef={this.headerRef}
+        />
       </StrictMode>,
     );
+  }
+
+  override onPaneMenu(menu: Menu, source: string) {
+    super.onPaneMenu(menu, source);
+    if (source === "more-options") {
+      this.headerRef.current?.addMenuItems(menu);
+    }
   }
 
   override async onClose() {
