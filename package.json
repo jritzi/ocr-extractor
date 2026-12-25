@@ -40,7 +40,7 @@
     "@eslint/js": "^9.39.2",
     "@playwright/test": "^1.66.1",
     "@tesseract.js-data/eng": "^1.0.0",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "@types/react": "^18.3.33",
     "@types/react-dom": "^18.3.7",
     "@types/semver": "^7.8.0",
@@ -63,7 +63,7 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "packageManager": "pnpm@11.29.1+sha512.c13adfdbf6ba9addb9714ca4dc9538819d49c16ed3f142ff1d509c259df825378f6884aa6c673b0c67ded5d08e7ca5e052393a4d638f72ef3981472989836c73"
 }
