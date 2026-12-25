@@ -58,11 +58,6 @@ export default defineConfig([
     ignores: ["src/**/*.test.ts"],
     extends: obsidianmd.configs.recommendedWithLocalesEn,
     rules: {
-      // Obsidian plugins run as CommonJS and must load Node builtins via
-      // require() at runtime, so this rule does not apply. Remove this once
-      // restored upstream.
-      "@typescript-eslint/no-require-imports": "off",
-
       "obsidianmd/ui/sentence-case": [
         "error",
         {
