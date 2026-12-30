@@ -1641,27 +1641,6 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 
 The following npm package may be included in this product:
 
- - tslib@2.9.1
-
-This package contains the following license:
-
-Copyright (c) Microsoft Corporation.
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
-AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
-OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THIS SOFTWARE.
-
------------
-
-The following npm package may be included in this product:
-
  - ieee754@1.2.1
 
 This package contains the following license:
@@ -2329,7 +2308,7 @@ SOFTWARE.
 
 The following npm package may be included in this product:
 
- - framer-motion@13.1.1
+ - framer-motion@15.0.3
 
 This package contains the following license:
 
@@ -2389,9 +2368,9 @@ SOFTWARE.
 
 The following npm packages may be included in this product:
 
- - motion-dom@13.1.1
- - motion-utils@13.0.0
- - motion@13.1.1
+ - motion-dom@15.0.3
+ - motion-utils@15.0.0
+ - motion@15.0.3
 
 These packages each contain the following license:
 
