@@ -149,6 +149,7 @@ const context = await esbuild.context({
     ...builtinModules,
   ],
   jsx: "automatic",
+  loader: { ".wasm": "binary" },
   define: {
     "process.env.NODE_ENV": prod ? '"production"' : '"development"',
   },

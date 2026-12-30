@@ -66,6 +66,24 @@ test("PDF extraction (sent as PNG images)", async ({ page }) => {
   await expectCallout(page, "Extracted text");
 });
 
+test("scanned PDF with JBIG2, CCITT, and JPEG 2000 images", async ({
+  page,
+}) => {
+  mockHttp(
+    page,
+    "POST",
+    OPENAI_COMPATIBLE_URL,
+    200,
+    openAiCompatibleSuccessResponse("Extracted text"),
+  );
+
+  await seedNote(page, "Note", { content: "![[attachments/scanned.pdf]]" });
+  await openNote(page, "Note");
+  await extractActiveNote(page);
+
+  await expectCallout(page, /Extracted text/);
+});
+
 test("WebP attachment re-encoded as PNG", async ({ page }) => {
   mockHttp(
     page,

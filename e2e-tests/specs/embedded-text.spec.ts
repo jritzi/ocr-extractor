@@ -23,6 +23,14 @@ test.describe("with the setting enabled", () => {
     await expectCallout(page, /Sample PDF/);
   });
 
+  test("Chinese PDF that needs a character map", async ({ page }) => {
+    await seedNote(page, "Note", { content: "![[attachments/chinese.pdf]]" });
+    await openNote(page, "Note");
+    await extractActiveNote(page);
+
+    await expectCallout(page, /中文文本/);
+  });
+
   test("falling back to OCR when PDF has no embedded text", async ({
     page,
   }) => {

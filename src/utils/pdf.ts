@@ -7,11 +7,19 @@ import {
 } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { TextItem } from "pdfjs-dist/types/src/display/api";
 import pdfjsWorker from "pdfjs-dist/legacy/build/pdf.worker.min.mjs";
+import jbig2Decoder from "pdfjs-dist/wasm/jbig2.wasm";
+import openJpegDecoder from "pdfjs-dist/wasm/openjpeg.wasm";
 import { canvasToPng } from "./image";
 
 GlobalWorkerOptions.workerSrc = URL.createObjectURL(
   new Blob([pdfjsWorker], { type: "application/javascript" }),
 );
+
+// Without these, images in some formats are missing from rendered pages
+const IMAGE_DECODERS = new Map([
+  ["jbig2.wasm", jbig2Decoder], // Also decodes CCITT
+  ["openjpeg.wasm", openJpegDecoder],
+]);
 
 export class PdfReadError extends Error {}
 export class PasswordProtectedPdfError extends PdfReadError {}
@@ -70,6 +78,9 @@ async function mapPdfPages<T>(
   signal: AbortSignal,
   callback: (page: PDFPageProxy) => Promise<T>,
 ) {
+  // Character maps and image decoders that PDF.js needed but couldn't load
+  const missingPdfJsFiles = new Set<string>();
+
   try {
     const loadingTask = getDocument({
       // Copy data before passing to pdfjs (it detaches the original, preventing
@@ -77,6 +88,7 @@ async function mapPdfPages<T>(
       data: new Uint8Array(data),
       useWorkerFetch: false,
       disableAutoFetch: true,
+      BinaryDataFactory: createDataFactory(missingPdfJsFiles),
     });
 
     try {
@@ -90,6 +102,13 @@ async function mapPdfPages<T>(
 
         try {
           results.push(await callback(pdfPage));
+
+          // Throw so the PDF is reported as failed (PDF.js only logs a warning)
+          if (missingPdfJsFiles.size > 0) {
+            throw new Error(
+              `Could not load PDF.js files: ${[...missingPdfJsFiles].join(", ")}`,
+            );
+          }
         } finally {
           pdfPage.cleanup();
         }
@@ -106,4 +125,38 @@ async function mapPdfPages<T>(
     }
     throw new PdfReadError(message, { cause: error });
   }
+}
+
+function createDataFactory(missingPdfJsFiles: Set<string>) {
+  return class {
+    async fetch({ kind, filename }: { kind: string; filename: string }) {
+      try {
+        return await loadPdfJsFile(kind, filename);
+      } catch (error) {
+        // Standard fonts are optional (system fonts are used instead)
+        if (kind !== "standardFontDataUrl") {
+          missingPdfJsFiles.add(filename);
+        }
+        throw error;
+      }
+    }
+  };
+}
+
+async function loadPdfJsFile(kind: string, filename: string) {
+  // Needed to read some Chinese, Japanese, and Korean PDFs
+  if (kind === "cMapUrl") return fetchCharacterMap(filename);
+
+  const data = IMAGE_DECODERS.get(filename);
+  if (!data) throw new Error(`${filename} is not bundled`);
+  return data;
+}
+
+/**
+ * Load a character map from Obsidian's PDF.js (they are too large to bundle)
+ */
+async function fetchCharacterMap(filename: string) {
+  const response = await window.fetch(`/lib/pdfjs/cmaps/${filename}`);
+  if (!response.ok) throw new Error(`${filename} not found in Obsidian`);
+  return new Uint8Array(await response.arrayBuffer());
 }

@@ -41,7 +41,7 @@ Depending on your needs, you can choose which OCR engine to use. Select the **OC
 
 ### Tesseract
 
-[Tesseract](https://tesseract.projectnaptha.com/) (the default option) is a popular open source OCR engine. It has some limitations (only supports English text, can only process PDFs and images, is often less accurate), but it's completely free and local (ensuring your data is never sent to a third-party provider). This option requires no additional setup.
+[Tesseract](https://tesseract.projectnaptha.com/) (the default option) is a popular open source OCR engine. It has some limitations (only supports English text, can only process PDFs and images, is often less accurate), but it's completely free and local (ensuring your data is never sent to a third-party provider). This option requires no additional setup (the files it needs are automatically downloaded from [jsDelivr](https://www.jsdelivr.com/)).
 
 ### Mistral OCR
 
