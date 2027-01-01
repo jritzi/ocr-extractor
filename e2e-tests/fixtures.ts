@@ -143,6 +143,8 @@ export const test = base.extend<ObsidianFixtures>({
           electronVersion ?? getCachedElectronVersion(obsidianVersion),
         ),
         args: [
+          "-r",
+          join(E2E, "setup", "electron-preload.cjs"),
           join(getObsidianCacheDir(obsidianVersion), "main.js"),
           `--user-data-dir=${tmpUserData}`,
           "--no-sandbox",

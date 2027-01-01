@@ -1,4 +1,5 @@
-import { Mistral } from "@mistralai/mistralai";
+import { MistralCore } from "@mistralai/mistralai/core";
+import { ocrProcess } from "@mistralai/mistralai/funcs/ocrProcess";
 import {
   ConnectionError,
   RequestTimeoutError,
@@ -47,7 +48,7 @@ export class MistralEngine extends OcrEngine {
   ) {
     const apiKey = getSecret(this.secretStorage, this.settings.mistralSecret);
     if (!apiKey) throw new FatalError(t("errors.unauthorized"));
-    const mistral = new Mistral({ apiKey });
+    const mistral = new MistralCore({ apiKey });
 
     const isImage = mimeType.startsWith("image/");
     const url = toDataUrl(data, mimeType);
@@ -66,7 +67,8 @@ export class MistralEngine extends OcrEngine {
     }, REQUEST_TIMEOUT);
 
     try {
-      const ocrResponse = await mistral.ocr.process(
+      const result = await ocrProcess(
+        mistral,
         {
           model: "mistral-ocr-latest",
           document,
@@ -81,7 +83,8 @@ export class MistralEngine extends OcrEngine {
         },
       );
 
-      return ocrResponse.pages.map((page) => page.markdown);
+      if (!result.ok) throw result.error;
+      return result.value.pages.map((page) => page.markdown);
     } catch (error) {
       if (signal.aborted) throw error;
 

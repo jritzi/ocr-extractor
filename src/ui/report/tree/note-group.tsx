@@ -1,6 +1,7 @@
 import type { MouseEvent } from "react";
 import { App } from "obsidian";
-import { motion } from "motion/react";
+import { domAnimation, LazyMotion } from "motion/react";
+import * as m from "motion/react-m";
 import clsx from "clsx";
 import { NoteEntry } from "../../../reporting/run-report";
 import { AttachmentRow } from "./attachment-row";
@@ -66,24 +67,26 @@ export function NoteGroup({ note, collapsed, onToggle, app }: NoteGroupProps) {
       </div>
 
       {/* Match native tree view transition */}
-      <motion.div
-        className="tree-item-children"
-        initial={false}
-        animate={{ height: collapsed ? 0 : "auto" }}
-        transition={{
-          duration: 0.1,
-          ease: collapsed ? [0.02, 0.01, 0.47, 1] : [0.3, 0.2, 0.5, 1],
-        }}
-      >
-        {note.attachments.map((attachment) => (
-          <AttachmentRow
-            key={attachment.markup}
-            attachment={attachment}
-            notePath={note.path}
-            app={app}
-          />
-        ))}
-      </motion.div>
+      <LazyMotion features={domAnimation}>
+        <m.div
+          className="tree-item-children"
+          initial={false}
+          animate={{ height: collapsed ? 0 : "auto" }}
+          transition={{
+            duration: 0.1,
+            ease: collapsed ? [0.02, 0.01, 0.47, 1] : [0.3, 0.2, 0.5, 1],
+          }}
+        >
+          {note.attachments.map((attachment) => (
+            <AttachmentRow
+              key={attachment.markup}
+              attachment={attachment}
+              notePath={note.path}
+              app={app}
+            />
+          ))}
+        </m.div>
+      </LazyMotion>
     </div>
   );
 }

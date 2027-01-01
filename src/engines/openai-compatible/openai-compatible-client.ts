@@ -14,8 +14,9 @@ export const DEFAULT_PROMPT =
   "Convert this image to Markdown. Transcribe all text exactly as it appears, following the natural reading order and preserving structure such as headings, lists, and tables. Do not translate, summarize, or add any text that is not present in the image. Return only the Markdown, with no commentary.";
 
 // Larger than any realistic OCR output from a single image (specified to avoid
-// models with a small default limit truncating the response)
-const MAX_TOKENS = 16384;
+// models with a small default limit truncating the response). Include old and
+// new max tokens fields for maximum compatibility.
+const TOKEN_LIMITS = { max_tokens: 16384, max_completion_tokens: 16384 };
 
 // Local servers don't need a key, but the SDK requires a non-empty value
 const PLACEHOLDER_API_KEY = "no-key";
@@ -102,9 +103,7 @@ export class OpenAiCompatibleClient {
             },
           ],
           temperature: 0,
-          // Include old and new max tokens fields for maximum compatibility
-          max_tokens: MAX_TOKENS,
-          max_completion_tokens: MAX_TOKENS,
+          ...TOKEN_LIMITS,
         },
         { signal },
       );
