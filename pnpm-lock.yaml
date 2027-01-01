@@ -28,7 +28,7 @@ importers:
         version: 15.0.3(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       openai:
         specifier: ^7.82.1
-        version: 7.82.1(undici@8.12.3)(ws@8.23.1)(zod@4.6.7)
+        version: 7.82.1(undici@8.12.3)(ws@8.23.4)(zod@4.6.7)
       pdfjs-dist:
         specifier: 6.5.438
         version: 6.5.438
@@ -2866,8 +2866,8 @@ packages:
     resolution: {integrity: sha512-dYwyZredl67GyLLIHJnRM3h2PcOmN5SkcgC7eM5DPDEOEl6dLFqVrMg3F1Ea32usj4VSVZtd2H4MtKTNOf6nPg==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -3250,7 +3250,7 @@ snapshots:
   '@mistralai/mistralai@2.7.0':
     dependencies:
       '@opentelemetry/semantic-conventions': 1.43.0
-      ws: 8.23.1
+      ws: 8.23.4
       zod: 4.6.7
       zod-to-json-schema: 3.25.2(zod@4.6.7)
     transitivePeerDependencies:
@@ -5138,10 +5138,10 @@ snapshots:
     dependencies:
       mimic-fn: 2.1.0
 
-  openai@7.82.1(undici@8.12.3)(ws@8.23.1)(zod@4.6.7):
+  openai@7.82.1(undici@8.12.3)(ws@8.23.4)(zod@4.6.7):
     optionalDependencies:
       undici: 8.12.3
-      ws: 8.23.1
+      ws: 8.23.4
       zod: 4.6.7
 
   opencollective-postinstall@2.0.3: {}
@@ -5848,7 +5848,7 @@ snapshots:
     dependencies:
       signal-exit: 4.1.0
 
-  ws@8.23.1: {}
+  ws@8.23.4: {}
 
   yallist@3.1.1: {}
 
